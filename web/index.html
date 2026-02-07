@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="SIGA - Sistema Integrado de Gestão Aplicada">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="siga">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: 'wasm-unsafe-eval';
+    connect-src 'self' ws://192.168.0.155:5004 http://192.168.0.155:5004 blob:;
+    media-src 'self' blob: data: http://192.168.0.155:5004;
+    img-src 'self' data: blob: http://192.168.0.155:5004;
+    font-src 'self' data:;
+    style-src 'self' 'unsafe-inline';
+    worker-src 'self' blob:;">
+
+  <title>SIGA</title>
+
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    // Recupera o base-href injetado pelo build (ex: /lean_web/)
+    const baseHref = document.querySelector('base').getAttribute('href') || '/';
+
+    // Define o caminho absoluto para o CanvasKit local
+    const localCanvasKit = window.location.origin + baseHref + "canvaskit/";
+
+    // Configuração do Flutter para usar CanvasKit local e evitar verificações externas
+    window._flutter = {
+      config: {
+        canvasKitBaseUrl: localCanvasKit,
+        renderer: "canvaskit",
+        assetBase: baseHref + "assets/"
+      }
+    };
+
+    // Controle de versão para limpeza de cache em ambiente offline
+    const APP_VERSION = '1.0.0.5';
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          for (let registration of registrations) {
+            const savedVersion = localStorage.getItem('app_version');
+            if (savedVersion !== APP_VERSION) {
+              registration.unregister().then(function () {
+                console.log('Atualizando aplicação para v' + APP_VERSION);
+                localStorage.setItem('app_version', APP_VERSION);
+                window.location.reload();
+              });
+            }
+          }
+        });
+      });
+    }
+  </script>
+</head>
+
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+
+</html>
